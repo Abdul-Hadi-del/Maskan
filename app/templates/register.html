@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Create account | Maskan{% endblock %}
+
+{% block content %}
+
+<section class="auth">
+    <div class="auth-side">
+        <div>
+            <h1>Join Maskan.</h1>
+            <p>Find your next home, or list properties and manage every lead as an agent.</p>
+        </div>
+    </div>
+
+    <div class="auth-main">
+        <div class="auth-box">
+            <h2>Create account</h2>
+            <p class="auth-sub">Already registered? <a href="{{ url_for('main.login') }}">Log in</a></p>
+
+            {% if error %}
+            <div class="notice" style="background:#FDECEA;border-color:#F3C5BE;color:#9A2E1F;">{{ error }}</div>
+            {% endif %}
+
+            {% if success %}
+            <div class="notice">
+                Your account has been created. <a href="{{ url_for('main.login') }}"><strong>Log in now</strong></a>
+            </div>
+            {% else %}
+            <form method="post">
+                <div class="role-pick">
+                    <label>
+                        <input type="radio" name="role" value="client" checked>
+                        <span><strong>Client</strong>I want to buy or rent</span>
+                    </label>
+                    <label>
+                        <input type="radio" name="role" value="agent">
+                        <span><strong>Agent</strong>I want to list properties</span>
+                    </label>
+                </div>
+
+                <div class="field">
+                    <label for="name">Full name</label>
+                    <input id="name" name="name" type="text" required placeholder="Your full name">
+                </div>
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input id="email" name="email" type="email" required placeholder="you@example.com">
+                </div>
+                <div class="field">
+                    <label for="phone">Phone</label>
+                    <input id="phone" name="phone" type="tel" required placeholder="+92 300 0000000">
+                </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" name="password" type="password" required minlength="8" placeholder="At least 8 characters">
+                </div>
+                <button type="submit" class="btn btn-gold btn-block">Create account</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+{% endblock %}

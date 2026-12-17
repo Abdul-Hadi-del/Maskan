@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}{{ role|capitalize }} login | Maskan{% endblock %}
+
+{% block content %}
+<section class="auth login-{{ role }}">
+    <div class="auth-side">
+        <div>
+            {% if role == 'admin' %}
+            <span class="auth-tag">Admin</span>
+            <h1>Keep Maskan safe.</h1>
+            <p>Review accounts and block anyone who looks like fraud.</p>
+            {% elif role == 'agent' %}
+            <span class="auth-tag">For agents</span>
+            <h1>Run your listings from one place.</h1>
+            <p>Track leads, manage viewings and close deals faster.</p>
+            <ul class="auth-points">
+                <li>Add and manage properties</li>
+                <li>Every inquiry becomes a lead</li>
+                <li>Schedule viewings and track deals</li>
+            </ul>
+            {% else %}
+            <span class="auth-tag">For buyers and renters</span>
+            <h1>Welcome back. Your next home is waiting.</h1>
+            <p>Log in to follow your inquiries and viewings.</p>
+            <ul class="auth-points">
+                <li>Browse verified homes in your city</li>
+                <li>Send inquiries in one tap</li>
+                <li>Track every viewing</li>
+            </ul>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="auth-main">
+        <div class="auth-box">
+            {% if role != 'admin' %}
+            <div class="role-tabs">
+                <a href="{{ url_for('main.login', role='client') }}" class="{{ 'on' if role == 'client' }}">Client login</a>
+                <a href="{{ url_for('main.login', role='agent') }}" class="{{ 'on' if role == 'agent' }}">Agent login</a>
+            </div>
+            {% endif %}
+            <h2>{{ role|capitalize }} log in</h2>
+            {% if role != 'admin' %}<p class="auth-sub">New to Maskan? <a href="{{ url_for('main.register') }}">Create an account</a></p>{% endif %}
+
+            {% if error %}
+            <div class="notice" style="background:#FDECEA;border-color:#F3C5BE;color:#9A2E1F;">{{ error }}</div>
+            {% endif %}
+
+            <form method="post">
+                <input type="hidden" name="role" value="{{ role }}">
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input id="email" name="email" type="email" required placeholder="you@example.com" autofocus>
+                </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" name="password" type="password" required placeholder="Your password">
+                </div>
+                <p class="forgot-link"><a href="{{ url_for('main.forgot_password') }}">Forgot password?</a></p>
+                <button type="submit" class="btn btn-gold btn-block">Log in as {{ role }}</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

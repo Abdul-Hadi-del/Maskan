@@ -1,0 +1,18 @@
+{% set tabs = [('', 'All users', stats.agents + stats.clients), ('agent', 'Agents', stats.agents), ('client', 'Clients', stats.clients), ('unverified', 'Unverified agents', stats.unverified), ('new', 'New this week', stats.new_week), ('blocked', 'Blocked', stats.blocked)] %}
+<aside class="adm-side">
+    <div class="adm-brand"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 8.4-8 9-4.8-.6-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><div><strong>Admin</strong><span>Trust &amp; safety</span></div></div>
+    <nav>
+        <h6>Moderation</h6>
+        <a href="{{ url_for('main.admin_reports') }}" class="{{ 'on' if adm_page == 'reports' }}"><span>Reports</span><em class="{{ 'warn' if stats.open_reports }}">{{ stats.open_reports }}</em></a>
+        <a href="{{ url_for('main.admin_listings') }}" class="{{ 'on' if adm_page == 'listings' }}"><span>Listings</span><em>{{ stats.properties }}</em></a>
+        <a href="{{ url_for('main.admin_verification') }}" class="{{ 'on' if adm_page == 'verify' }}"><span>License checks</span><em class="{{ 'warn' if stats.to_review }}">{{ stats.to_review }}</em></a>
+        <a href="{{ url_for('main.admin_log') }}" class="{{ 'on' if adm_page == 'log' }}"><span>Activity log</span></a>
+        <h6>Accounts</h6>
+        {% for key, label, n in tabs %}
+        <a href="{{ url_for('main.admin_panel', role=key) }}" class="{{ 'on' if adm_page == 'users' and role == key }}">
+            <span>{{ label }}</span><em class="{{ 'warn' if key in ('unverified', 'blocked') and n }}">{{ n }}</em>
+        </a>
+        {% endfor %}
+    </nav>
+    <div class="adm-tip"><b>Fraud tip</b><p>Check agents with an unverified license or many listings but a brand new account.</p></div>
+</aside>

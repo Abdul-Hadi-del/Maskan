@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Activity log | Maskan admin{% endblock %}
+
+{% block content %}
+<div class="adm">
+    {% include "_admin_side.html" %}
+    <section class="adm-main">
+        <div class="adm-top">
+            <div><h1>Activity log</h1><p>Every block, hide, delete and license decision, with who did it and when.</p></div>
+            <form method="get" class="adm-search">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+                <input type="search" name="q" value="{{ q }}" placeholder="Search action, person or listing">
+            </form>
+        </div>
+        <div class="adm-table-card">
+            <table class="adm-table">
+                <thead><tr><th>When</th><th>Admin</th><th>Action</th><th>On</th><th>Reason</th></tr></thead>
+                <tbody>
+                {% for l in items %}
+                <tr><td>{{ l.when }}</td><td>{{ l.admin_name }}</td><td><span class="role-tag">{{ l.action }}</span></td>
+                    <td>{{ l.target }}</td><td>{{ l.detail or '' }}</td></tr>
+                {% else %}<tr><td colspan="5" class="empty">Nothing recorded yet.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

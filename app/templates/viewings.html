@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Viewings | Maskan{% endblock %}
+
+{% block content %}
+
+<div class="dash">
+
+    {% set active = 'viewings' %}
+    {% include "_agent_side.html" %}
+
+    <section class="dash-main">
+        <div class="dash-head">
+            <div>
+                <h1>Viewings</h1>
+                <p>Property visits you have arranged with clients.</p>
+            </div>
+        </div>
+
+        <div class="filter-tabs">
+            {% for s in statuses %}
+            <a href="{{ url_for('main.viewings_page', status=s) }}" class="{{ 'active' if active_status == s }}">{{ 'Upcoming' if s == 'Scheduled' else s }} <span>{{ counts.get(s, 0) }}</span></a>
+            {% endfor %}
+        </div>
+
+        <div class="lead-list">
+            {% for v in viewings %}
+            <article class="lead-card">
+                <div class="lead-top">
+                    <div class="viewing-date">
+                        <svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 2v4M8 2v4M3 10h18"/></svg>
+                        <strong>{{ v.when }}</strong>
+                    </div>
+                    {% if v.status == 'Scheduled' %}
+                        {% if v.late %}<span class="status-select status-negotiation">Time passed</span>
+                        {% else %}<span class="status-select status-viewing">Scheduled</span>{% endif %}
+                    {% elif v.status == 'Done' %}
+                    <span class="status-select status-closed">Done</span>
+                    {% else %}
+                    <span class="status-select status-new">Cancelled</span>
+                    {% endif %}
+                </div>
+
+                <div class="lead-prop">
+                    <a href="{{ url_for('main.property_detail', property_id=v.property_id) }}">{{ v.property }}</a>
+                    <span class="lead-meta">&middot; {{ v.city }}</span>
+                </div>
+
+                <div class="lead-client viewing-client">
+                    <div class="avatar">{{ v.client[0]|upper }}</div>
+                    <div>
+                        <strong>{{ v.client }}</strong>
+                        <span>
+                            {% if v.phone %}<a href="tel:{{ v.phone }}">{{ v.phone }}</a> &middot; {% endif %}<a href="mailto:{{ v.email }}">{{ v.email }}</a>
+                        </span>
+                    </div>
+                </div>
+
+                {% if v.status == 'Scheduled' %}
+                <div class="viewing-actions">
+                    <form method="post" action="{{ url_for('main.viewing_status', viewing_id=v.viewing_id) }}">
+                        <input type="hidden" name="status" value="Done">
+                        <button type="submit" class="btn btn-gold btn-sm">Mark as done</button>
+                    </form>
+                    <form method="post" action="{{ url_for('main.viewing_status', viewing_id=v.viewing_id) }}" onsubmit="return confirm('Cancel this viewing?');">
+                        <input type="hidden" name="status" value="Cancelled">
+                        <button type="submit" class="btn btn-danger btn-sm">Cancel viewing</button>
+                    </form>
+                </div>
+                {% endif %}
+            </article>
+            {% else %}
+            <div class="panel">
+                <p class="hint">
+                    {% if active_status == 'Scheduled' %}No upcoming viewings. Open the Leads page and tap "Schedule viewing" on a lead.
+                    {% else %}Nothing here yet.{% endif %}
+                </p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+</div>
+
+{% endblock %}

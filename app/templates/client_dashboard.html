@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}My dashboard | Maskan{% endblock %}
+
+{% block content %}
+<div class="dash">
+    <aside class="dash-side">
+        <div class="dash-user">
+            <div class="avatar">{{ client.name[0] }}</div>
+            <div><strong>{{ client.name }}</strong><span>Client</span></div>
+        </div>
+        <nav class="dash-nav">
+            <a href="{{ url_for('main.dashboard') }}" class="active"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></svg>Overview</a>
+            <a href="{{ url_for('main.properties', city=current_city) }}"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Homes in {{ current_city }}</a>
+            <a href="{{ url_for('main.favorites_page') }}"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>Saved homes</a>
+            <a href="{{ url_for('main.choose_city') }}"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/></svg>Change city</a>
+        </nav>
+    </aside>
+    <section class="dash-main">
+        <div class="dash-banner">
+            <svg preserveAspectRatio="xMidYMax slice"><use href="#scene-{{ current_city|lower }}"/></svg>
+            <div class="dash-banner-text">
+                <span class="city-badge">{{ current_city }}</span>
+                <h1>Hello, {{ client.name.split()[0] }}</h1>
+                <p>Track your inquiries and viewings, and find homes in {{ current_city }}.</p>
+                <div class="dash-banner-actions">
+                    <a href="{{ url_for('main.properties', city=current_city) }}" class="btn btn-gold">Browse {{ current_city }}</a>
+                    <a href="{{ url_for('main.choose_city') }}" class="btn btn-outline">Change city</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-cards">
+            <div class="stat-card"><div><span>Inquiries sent</span><strong>{{ stats.inquiries }}</strong></div></div>
+            <div class="stat-card"><div><span>Active</span><strong>{{ stats.active }}</strong></div></div>
+            <div class="stat-card"><div><span>Upcoming viewings</span><strong>{{ stats.viewings }}</strong></div></div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head"><h2>My inquiries</h2></div>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Property</th><th>City</th><th>Agent</th><th>Status</th><th>Date</th></tr></thead>
+                    <tbody>
+                        {% for q in inquiries %}
+                        <tr>
+                            <td><a href="{{ url_for('main.property_detail', property_id=q.property_id) }}"><strong>{{ q.property }}</strong></a></td>
+                            <td>{{ q.city }}</td><td>{{ q.agent }}</td>
+                            <td><span class="status-select status-{{ q.status|lower }}">{{ q.status }}</span></td>
+                            <td>{{ q.date }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5">No inquiries yet. Open a property and send one.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head"><h2>Upcoming viewings</h2></div>
+            <ul class="viewing-list">
+                {% for v in viewings %}
+                <li><div><strong>{{ v.property }}</strong></div><div class="viewing-when">{{ v.when }}</div></li>
+                {% else %}
+                <li><span>No viewings scheduled.</span></li>
+                {% endfor %}
+            </ul>
+        </div>
+                {% if deals %}
+        <div class="panel">
+            <div class="panel-head"><h2>My deals</h2></div>
+            <ul class="viewing-list">
+                {% for d in deals %}
+                <li>
+                    <div>
+                        <strong>{{ d.property }}</strong>
+                        <span>{{ 'Bought' if d.purpose == 'sale' else 'Rented' }} in {{ d.city }} with {{ d.agent }}, {{ d.date }}</span>
+                    </div>
+                    <div class="viewing-when">{{ d.amount_text }}</div>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        {% if properties %}
+        <div class="panel">
+            <div class="panel-head"><h2>Homes in {{ current_city }}</h2></div>
+            <div class="card-grid">
+                {% for p in properties %}{% include "_card.html" %}{% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

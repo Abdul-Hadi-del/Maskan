@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Cities | Maskan{% endblock %}
+
+{% block content %}
+
+<section class="page-head">
+    <div class="container">
+        <h1>Browse by city</h1>
+        <p>Pick a city to see what is on the market.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="city-grid">
+            {% for c in cities %}
+            <a href="{{ url_for('main.properties', city=c.name) }}" class="city">
+                <h3>{{ c.name }}</h3>
+                <span>{{ c.count }} {{ "property" if c.count == 1 else "properties" }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% endblock %}

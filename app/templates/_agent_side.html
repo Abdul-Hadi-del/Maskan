@@ -1,0 +1,29 @@
+<aside class="dash-side">
+    <div class="dash-user">
+        <div class="avatar">{{ (session.get('name') or '?')[0]|upper }}</div>
+        <div>
+            <strong>{{ session.get('name') }}</strong>
+            <span>Agent</span>
+        </div>
+    </div>
+    <nav class="dash-nav">
+        <a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if active == 'overview' }}">
+            <svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></svg>Overview
+        </a>
+        <a href="{{ url_for('main.my_properties_page') }}" class="{{ 'active' if active == 'properties' }}">
+            <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></svg>My properties
+        </a>
+        <a href="{{ url_for('main.add_property_page') }}">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add property
+        </a>
+        <a href="{{ url_for('main.leads_page') }}" class="{{ 'active' if active == 'leads' }}">
+            <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Leads
+        </a>
+        <a href="{{ url_for('main.viewings_page') }}" class="{{ 'active' if active == 'viewings' }}">
+            <svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 2v4M8 2v4M3 10h18"/></svg>Viewings
+        </a>
+        <a href="{{ url_for('main.deals_page') }}" class="{{ 'active' if active == 'deals' }}">
+            <svg viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></svg>Deals
+        </a>
+    </nav>
+</aside>

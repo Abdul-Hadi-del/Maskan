@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Deals | Maskan{% endblock %}
+
+{% block content %}
+
+<div class="dash">
+
+    {% set active = 'deals' %}
+    {% include "_agent_side.html" %}
+
+    <section class="dash-main">
+        <div class="dash-head">
+            <div>
+                <h1>Deals</h1>
+                <p>Every deal you have closed. The property is marked as sold or rented.</p>
+            </div>
+        </div>
+
+        {% if closed %}
+        <div class="notice" style="margin-bottom:20px;">Deal closed. The property has been taken off the listings and the client can see the deal in their dashboard.</div>
+        {% endif %}
+
+        <div class="stat-cards">
+            <div class="stat-card"><div><span>Total deals</span><strong>{{ summary.count }}</strong></div></div>
+            <div class="stat-card"><div><span>Sold</span><strong>{{ summary.sold }}</strong></div></div>
+            <div class="stat-card"><div><span>Rented</span><strong>{{ summary.rented }}</strong></div></div>
+            <div class="stat-card"><div><span>Sales value</span><strong class="stat-money">{{ summary.sale_value_text }}</strong></div></div>
+        </div>
+
+        <div class="filter-tabs">
+            <a href="{{ url_for('main.deals_page') }}" class="{{ 'active' if not purpose }}">All <span>{{ summary.count }}</span></a>
+            <a href="{{ url_for('main.deals_page', purpose='sale') }}" class="{{ 'active' if purpose == 'sale' }}">Sold <span>{{ summary.sold }}</span></a>
+            <a href="{{ url_for('main.deals_page', purpose='rent') }}" class="{{ 'active' if purpose == 'rent' }}">Rented <span>{{ summary.rented }}</span></a>
+        </div>
+
+        <div class="lead-list">
+            {% for d in deals %}
+            <article class="lead-card">
+                <div class="lead-top">
+                    <div class="deal-amount">{{ d.amount_text }}{% if d.purpose == 'rent' %} <small>/ month</small>{% endif %}</div>
+                    <span class="status-select {{ 'status-closed' if d.purpose == 'sale' else 'status-viewing' }}">{{ 'Sold' if d.purpose == 'sale' else 'Rented' }}</span>
+                </div>
+
+                <div class="lead-prop">
+                    <a href="{{ url_for('main.property_detail', property_id=d.property_id) }}">{{ d.property }}</a>
+                    <span class="lead-meta">&middot; {{ d.city }} &middot; closed on {{ d.date }}</span>
+                </div>
+
+                <div class="lead-client viewing-client">
+                    <div class="avatar">{{ d.client[0]|upper }}</div>
+                    <div>
+                        <strong>{{ d.client }}</strong>
+                        <span>
+                            {% if d.phone %}<a href="tel:{{ d.phone }}">{{ d.phone }}</a> &middot; {% endif %}<a href="mailto:{{ d.email }}">{{ d.email }}</a>
+                        </span>
+                    </div>
+                </div>
+            </article>
+            {% else %}
+            <div class="panel">
+                <p class="hint">No deals here yet. Open the Leads page and tap "Close deal" on a lead when the client agrees on a price.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+</div>
+
+{% endblock %}

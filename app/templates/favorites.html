@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Saved homes | Maskan{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div class="container">
+        <h1>Saved homes</h1>
+        <p>Homes you tapped the heart on. Tap the heart again to remove one.</p>
+    </div>
+</section>
+
+<section class="listing">
+    <div class="container">
+        {% if items %}
+        <div class="card-grid">
+            {% for p in items %}
+                {% include "_card.html" %}
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty">
+            <h3>No saved homes yet</h3>
+            <p>Tap the heart on any home and it will show up here.</p>
+            <a href="{{ url_for('main.properties') }}" class="btn btn-gold">Browse homes</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

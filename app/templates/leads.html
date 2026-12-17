@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Leads | Maskan{% endblock %}
+
+{% block content %}
+
+<div class="dash">
+
+    {% set active = 'leads' %}
+    {% include "_agent_side.html" %}
+
+    <section class="dash-main">
+        <div class="dash-head">
+            <div>
+                <h1>Leads</h1>
+                <p>Everyone who sent an inquiry on your properties.</p>
+            </div>
+        </div>
+
+        {% if request.args.get('viewing') == 'ok' %}
+        <div class="notice" style="margin-bottom:20px;">Viewing saved. The client can see it in their dashboard.</div>
+        {% elif request.args.get('viewing') == 'bad' %}
+        <div class="notice" style="background:#FDECEA;border-color:#F3C5BE;color:#9A2E1F;margin-bottom:20px;">Could not save the viewing. Pick a date and time in the future.</div>
+        {% endif %}
+
+        {% if request.args.get('deal') == 'bad' %}
+        <div class="notice" style="background:#FDECEA;border-color:#F3C5BE;color:#9A2E1F;margin-bottom:20px;">Could not close the deal. Enter a price above zero, and check that the property is still available.</div>
+        {% endif %}
+
+        <div class="filter-tabs">
+            <a href="{{ url_for('main.leads_page') }}" class="{{ 'active' if not active_status }}">All <span>{{ counts.get('total', 0) }}</span></a>
+            {% for s in statuses %}
+            <a href="{{ url_for('main.leads_page', status=s) }}" class="{{ 'active' if active_status == s }}">{{ s }} <span>{{ counts.get(s, 0) }}</span></a>
+            {% endfor %}
+        </div>
+
+        <div class="lead-list">
+            {% for l in leads %}
+            <article class="lead-card">
+                <div class="lead-top">
+                    <div class="lead-client">
+                        <div class="avatar">{{ l.client[0]|upper }}</div>
+                        <div>
+                            <strong>{{ l.client }}</strong>
+                            <span>Inquired on {{ l.date }}</span>
+                        </div>
+                    </div>
+
+                    {% if l.status == 'Closed' %}
+                    <span class="status-select status-closed">Closed</span>
+                    {% else %}
+                    <form method="post" action="{{ url_for('main.lead_status', inquiry_id=l.inquiry_id) }}">
+                        <input type="hidden" name="next" value="{{ request.full_path }}">
+                        <select name="status" class="status-select status-{{ l.status|lower }}" onchange="this.form.submit()" aria-label="Lead status">
+                            {% for s in ["New", "Contacted", "Viewing", "Negotiation"] %}
+                            <option value="{{ s }}" {% if l.status == s %}selected{% endif %}>{{ s }}</option>
+                            {% endfor %}
+                        </select>
+                    </form>
+                    {% endif %}
+                </div>
+
+                <div class="lead-prop">
+                    <a href="{{ url_for('main.property_detail', property_id=l.property_id) }}">{{ l.property }}</a>
+                    <span class="lead-meta">&middot; {{ l.city }} &middot; {{ 'For sale' if l.purpose == 'sale' else 'For rent' }}</span>
+                </div>
+
+                {% if l.message %}
+                <p class="lead-msg">{{ l.message }}</p>
+                {% endif %}
+
+                <div class="lead-contact">
+                    {% if l.phone %}<a href="tel:{{ l.phone }}">{{ l.phone }}</a>{% endif %}
+                    <a href="mailto:{{ l.email }}">{{ l.email }}</a>
+                </div>
+
+                {% if l.next_viewing_text %}
+                <div class="lead-viewing">
+                    <svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 2v4M8 2v4M3 10h18"/></svg>
+                    Viewing booked: <strong>{{ l.next_viewing_text }}</strong>
+                </div>
+                {% endif %}
+
+                {% if l.status == 'Closed' %}
+                <p class="lead-note lead-note-ok">
+                    Deal closed. <a href="{{ url_for('main.deals_page') }}">See it in Deals</a>
+                </p>
+                {% elif l.property_status != 'available' %}
+                <p class="lead-note">
+                    This property is already {{ 'sold' if l.purpose == 'sale' else 'rented' }}, so no more viewings or deals can be added on this lead.
+                </p>
+                {% else %}
+                <div class="lead-actions">
+                    <details class="lead-schedule">
+                        <summary class="btn btn-light btn-sm">{{ 'Reschedule viewing' if l.next_viewing else 'Schedule viewing' }}</summary>
+                        <form method="post" action="{{ url_for('main.lead_viewing', inquiry_id=l.inquiry_id) }}" class="schedule-form">
+                            <input type="datetime-local" name="when" required min="{{ now_min }}" aria-label="Viewing date and time">
+                            <button type="submit" class="btn btn-gold btn-sm">Save viewing</button>
+                        </form>
+                    </details>
+
+                    <details class="lead-schedule">
+                        <summary class="btn btn-gold btn-sm">Close deal</summary>
+                        <form method="post" action="{{ url_for('main.lead_deal', inquiry_id=l.inquiry_id) }}" class="schedule-form"
+                              data-confirm="Close this deal? The property will be marked as {{ 'sold' if l.purpose == 'sale' else 'rented' }} and removed from the listings."
+                              onsubmit="return confirm(this.dataset.confirm);">
+                            <label class="deal-label">Final price (PKR)
+                                <input type="number" name="amount" min="1" step="1" required value="{{ l.price|int }}">
+                            </label>
+                            <button type="submit" class="btn btn-gold btn-sm">Confirm deal</button>
+                        </form>
+                    </details>
+                </div>
+                {% endif %}
+            </article>
+            {% else %}
+            <div class="panel">
+                <p class="hint">No leads here yet. They appear when a client sends an inquiry on one of your properties.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+</div>
+
+{% endblock %}

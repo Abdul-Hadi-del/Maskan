@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Choose your city | Maskan{% endblock %}
+
+{% block content %}
+<section class="choose">
+    <div class="container">
+        <h1>{% if welcome %}Welcome, {{ session.get('name', '').split()[0] }}. {% endif %}Which city are you in?</h1>
+        <p class="lead">Your whole Maskan changes to match the city you pick, including your dashboard. You can change it any time from the top bar.</p>
+        <div class="city-grid">
+            {% for c in all_cities %}
+            <form method="post">
+                <input type="hidden" name="city" value="{{ c }}">
+                <input type="hidden" name="next" value="{{ next_url }}">
+                <button type="submit" class="city-card t-{{ c|lower }}">
+                    <div class="city-art"><svg preserveAspectRatio="xMidYMax slice"><use href="#scene-{{ c|lower }}"/></svg></div>
+                    <div class="city-info">
+                        <h3>{{ c }}</h3>
+                        <span>{{ city_info[c] }}</span>
+                        <em>{{ counts[c] }} propert{{ 'y' if counts[c] == 1 else 'ies' }} &rarr;</em>
+                    </div>
+                </button>
+            </form>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

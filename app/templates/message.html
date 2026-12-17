@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} | Maskan{% endblock %}
+
+{% block content %}
+<section class="simple-page">
+    <div class="simple-card">
+        <div class="simple-ico {{ 'ok' if ok else 'bad' }}">{{ '✓' if ok else '!' }}</div>
+        <h1>{{ title }}</h1>
+        <p>{{ text }}</p>
+        <a href="{{ link or url_for('main.home') }}" class="btn btn-gold">{{ link_text or 'Go to home' }}</a>
+    </div>
+</section>
+{% endblock %}

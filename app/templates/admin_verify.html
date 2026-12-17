@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}License checks | Maskan admin{% endblock %}
+
+{% block content %}
+<div class="adm">
+    {% include "_admin_side.html" %}
+    <section class="adm-main">
+        <div class="adm-top">
+            <div><h1>License checks</h1><p>Agents who sent a license number. Check it, then verify or reject. Verified agents get a badge clients can see.</p></div>
+            
+        </div>
+        {% if done == 'verify' %}<div class="adm-toast ok">Agent verified. The badge now shows on their listings.</div>{% endif %}
+        {% if done == 'reject' %}<div class="adm-toast ok">License rejected. The agent can send a new one.</div>{% endif %}
+        {% for a in items %}
+        <div class="rep-card">
+            <span class="av agent big">{{ a.full_name[0]|upper }}</span>
+            <div class="rep-body">
+                <h3>{{ a.full_name }}</h3>
+                <p class="muted">{{ a.email }} &middot; {{ a.phone or 'no phone' }} &middot; joined {{ a.joined }} &middot; {{ a.listings }} listing{{ '' if a.listings == 1 else 's' }}</p>
+                <p>License number: <code class="lic-no">{{ a.license_no }}</code></p>
+                <div class="act-row">
+                    <form method="post" action="{{ url_for('main.admin_agent_license', agent_id=a.agent_id, action='verify') }}"><button type="submit" class="btn btn-gold btn-sm">Verify</button></form>
+                    <form method="post" action="{{ url_for('main.admin_agent_license', agent_id=a.agent_id, action='reject') }}" class="inline-reject">
+                        <input type="text" name="note" maxlength="150" placeholder="Reason (shown to agent)">
+                        <button type="submit" class="btn btn-danger btn-sm">Reject</button></form>
+                </div>
+            </div>
+        </div>
+        {% else %}<div class="adm-table-card"><p class="empty" style="padding:40px;text-align:center;">Nothing to review. When an agent sends a license number it will appear here.</p></div>{% endfor %}
+    </section>
+</div>
+{% endblock %}

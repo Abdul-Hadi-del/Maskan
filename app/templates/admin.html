@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Admin | Maskan{% endblock %}
+
+{% block content %}
+<div class="adm">
+    {% include "_admin_side.html" %}
+
+    <section class="adm-main">
+        <div class="adm-top">
+            <div>
+                <h1>{{ {'': 'All users', 'agent': 'Agents', 'client': 'Clients', 'unverified': 'Unverified agents', 'new': 'New this week', 'blocked': 'Blocked'}[role] }}</h1>
+                <p>Block anyone who looks like fraud. They are logged out at once and an agent's listings disappear from the site.</p>
+            </div>
+            <form method="get" class="adm-search">
+                <input type="hidden" name="role" value="{{ role }}">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+                <input type="search" name="q" value="{{ q }}" placeholder="Search name, email or phone">
+            </form>
+        </div>
+
+        {% if done == 'blocked' %}<div class="adm-toast ok">Account blocked. They can no longer log in.</div>{% endif %}
+        {% if done == 'unblocked' %}<div class="adm-toast ok">Account unblocked.</div>{% endif %}
+
+        <div class="adm-cards">
+            <div class="adm-card"><span class="ico a"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><div><small>Agents</small><strong>{{ stats.agents }}</strong></div></div>
+            <div class="adm-card"><span class="ico b"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1"/></svg></span><div><small>Clients</small><strong>{{ stats.clients }}</strong></div></div>
+            <div class="adm-card"><span class="ico c"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg></span><div><small>Live properties</small><strong>{{ stats.properties }}</strong></div></div>
+            <div class="adm-card"><span class="ico d"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></span><div><small>Blocked</small><strong>{{ stats.blocked }}</strong></div></div>
+        </div>
+
+        <div class="adm-table-card">
+            <table class="adm-table">
+                <thead><tr><th>User</th><th>Type</th><th>Phone</th><th>Activity</th><th>Joined</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr class="{{ 'is-blocked' if u.is_blocked }}">
+                        <td>
+                            <div class="who"><span class="av {{ u.role }}">{{ u.full_name[0]|upper }}</span>
+                                <div><strong>{{ u.full_name }}</strong><small>{{ u.email }}</small></div></div>
+                        </td>
+                        <td><span class="role-tag {{ u.role }}">{{ u.role|capitalize }}</span>
+                            {% if u.role == 'agent' and u.unverified %}<span class="flag" title="License number not verified">License unverified</span>{% endif %}</td>
+                        <td>{{ u.phone or '-' }}</td>
+                        <td>{% if u.role == 'agent' %}<b>{{ u.listings }}</b> listing{{ '' if u.listings == 1 else 's' }}{% else %}<b>{{ u.inquiries }}</b> inquir{{ 'y' if u.inquiries == 1 else 'ies' }}{% endif %}</td>
+                        <td>{{ u.joined }}</td>
+                        <td>
+                            {% if u.is_blocked %}<span class="pill pill-blocked">Blocked</span>{% if u.blocked_reason %}<small class="why">{{ u.blocked_reason }}</small>{% endif %}
+                            {% else %}<span class="pill pill-active">Active</span>{% endif %}
+                        </td>
+                        <td class="admin-actions">
+                            {% if u.is_blocked %}
+                            <form method="post" action="{{ url_for('main.admin_unblock', user_id=u.user_id) }}">
+                                <input type="hidden" name="back_role" value="{{ role }}"><input type="hidden" name="back_q" value="{{ q }}">
+                                <button type="submit" class="btn btn-outline-dark btn-sm">Unblock</button>
+                            </form>
+                            {% else %}
+                            <details class="block-pop">
+                                <summary class="btn btn-danger btn-sm">Block</summary>
+                                <form method="post" action="{{ url_for('main.admin_block', user_id=u.user_id) }}">
+                                    <input type="hidden" name="back_role" value="{{ role }}"><input type="hidden" name="back_q" value="{{ q }}">
+                                    <label>Reason (shown to the user)</label>
+                                    <input type="text" name="reason" maxlength="240" placeholder="e.g. Fake listings" required>
+                                    <button type="submit" class="btn btn-danger btn-sm">Confirm block</button>
+                                </form>
+                            </details>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7" class="empty">No accounts found here.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

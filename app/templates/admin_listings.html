@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Listings | Maskan admin{% endblock %}
+
+{% block content %}
+<div class="adm">
+    {% include "_admin_side.html" %}
+    <section class="adm-main">
+        <div class="adm-top">
+            <div><h1>Listings</h1><p>Hide a suspicious listing so the public cannot see it, bring it back, or delete it for good.</p></div>
+            <form method="get" class="adm-search"><input type="hidden" name="status" value="{{ status }}"><input type="hidden" name="city" value="{{ city }}">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+                <input type="search" name="q" value="{{ q }}" placeholder="Search title, agent or area"></form>
+        </div>
+        {% if done in ('hide','unhide') %}<div class="adm-toast ok">Listing {{ 'hidden from' if done == 'hide' else 'visible on' }} the site.</div>{% endif %}
+        {% if done == 'deleted' %}<div class="adm-toast ok">Listing deleted.</div>{% endif %}
+        {% if done == 'hidden' %}<div class="adm-toast ok">This listing has inquiries, so it was hidden instead of deleted.</div>{% endif %}
+        <div class="adm-tabs">
+            {% for key, label in [('', 'All'), ('reported', 'Reported'), ('hidden', 'Hidden')] %}
+            <a href="{{ url_for('main.admin_listings', status=key, q=q, city=city) }}" class="{{ 'on' if status == key }}">{{ label }}</a>
+            {% endfor %}
+            <span class="adm-gap"></span>
+            {% for c in all_cities %}<a href="{{ url_for('main.admin_listings', status=status, q=q, city=(c if city != c else '')) }}" class="{{ 'on' if city == c }}">{{ c }}</a>{% endfor %}
+        </div>
+        <div class="adm-table-card">
+            <table class="adm-table">
+                <thead><tr><th>Listing</th><th>City</th><th>Agent</th><th>Price</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                {% for p in items %}
+                <tr class="{{ 'is-blocked' if p.status == 'hidden' }}">
+                    <td><div class="who"><img class="thumb" src="{{ url_for('main.property_image', property_id=p.property_id) }}" alt="" loading="lazy">
+                        <div><strong>{{ p.title }}</strong><small>{{ p.property_type }} &middot; {{ p.purpose|capitalize }} &middot; {{ p.date }}</small></div></div></td>
+                    <td>{{ p.city_name }}</td>
+                    <td>{{ p.agent }}{% if p.license_verified %} <span class="vbadge">&#10003;</span>{% endif %}{% if p.agent_blocked %}<small class="why">Agent blocked</small>{% endif %}</td>
+                    <td>{{ p.price_text }}</td>
+                    <td>{% if p.status == 'hidden' %}<span class="pill pill-blocked">Hidden</span>{% else %}<span class="pill pill-active">{{ p.status|capitalize }}</span>{% endif %}
+                        {% if p.reports %}<span class="flag">{{ p.reports }} report{{ '' if p.reports == 1 else 's' }}</span>{% endif %}</td>
+                    <td class="admin-actions">
+                        <div class="act-row">
+                        <a href="{{ url_for('main.property_detail', property_id=p.property_id) }}" class="btn btn-outline-dark btn-sm" target="_blank">View</a>
+                        <form method="post" action="{{ url_for('main.admin_listing_action', property_id=p.property_id, action=('unhide' if p.status == 'hidden' else 'hide')) }}">
+                            <input type="hidden" name="back_q" value="{{ q }}"><input type="hidden" name="back_city" value="{{ city }}"><input type="hidden" name="back_status" value="{{ status }}">
+                            <button type="submit" class="btn btn-outline-dark btn-sm">{{ 'Unhide' if p.status == 'hidden' else 'Hide' }}</button>
+                        </form>
+                        <form method="post" action="{{ url_for('main.admin_listing_action', property_id=p.property_id, action='delete') }}" onsubmit="return confirm('Delete this listing for good?');">
+                            <input type="hidden" name="back_q" value="{{ q }}"><input type="hidden" name="back_city" value="{{ city }}"><input type="hidden" name="back_status" value="{{ status }}">
+                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                        </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}<tr><td colspan="6" class="empty">No listings found.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

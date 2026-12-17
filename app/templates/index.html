@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="hero">
+    <div class="container hero-grid">
+        <div class="hero-copy">
+            <span class="eyebrow">Karachi &middot; Lahore &middot; Islamabad &middot; Rawalpindi</span>
+            <h1>Pick your city. <em>Find your Maskan.</em></h1>
+            <p>Browse verified houses, flats and plots from trusted agents across Pakistan, and book a viewing in minutes.</p>
+            <div class="hero-chips">
+                <span><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Verified agents</span>
+                <span><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Free to browse</span>
+                <span><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Houses, flats and plots</span>
+            </div>
+        </div>
+        <div class="hero-map">
+            <div class="hero-map-card">
+                <h3>Choose your city</h3>
+                <small>Tap a pin and the whole site changes to that city.</small>
+                {% include "_pakistan_map.html" %}
+            </div>
+        </div>
+    </div>
+
+    <div class="container search-wrap">
+        <form class="search" action="{{ url_for('main.properties') }}" method="get">
+            <div class="search-grid">
+                <div class="field">
+                    <label for="purpose">I want to</label>
+                    <select id="purpose" name="purpose">
+                        <option value="sale">Buy</option>
+                        <option value="rent">Rent</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="city">City</label>
+                    <select id="city" name="city">
+                        <option{{ " selected" if current_city == "Karachi" }}>Karachi</option>
+                        <option{{ " selected" if current_city == "Lahore" }}>Lahore</option>
+                        <option{{ " selected" if current_city == "Islamabad" }}>Islamabad</option>
+                        <option{{ " selected" if current_city == "Rawalpindi" }}>Rawalpindi</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="type">Property type</label>
+                    <select id="type" name="type">
+                        <option value="">Any type</option>
+                        <option>House</option>
+                        <option>Flat</option>
+                        <option>Plot</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="beds">Bedrooms</label>
+                    <select id="beds" name="beds">
+                        <option value="">Any</option>
+                        <option>1</option>
+                        <option>2</option>
+                        <option>3</option>
+                        <option>4</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="price">Max price (PKR)</label>
+                    <input id="price" name="price" type="number" placeholder="e.g. 30000000">
+                </div>
+                <button type="submit" class="btn btn-gold btn-search">Search</button>
+            </div>
+        </form>
+    </div>
+
+    {% if ticker %}
+    <div class="ticker" id="ticker" aria-live="polite">
+        <span class="ticker-dot"></span>
+        <div class="ticker-body">
+            <small>Just listed</small>
+            {% for t in ticker %}
+            <a href="{{ t.url }}" class="ticker-item{{ ' is-on' if loop.first }}"><b>{{ t.text }}</b> &middot; listed {{ t.when }}</a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="hero-scene" aria-hidden="true">
+        {% for c in ['default','karachi','lahore','islamabad','rawalpindi'] %}
+        <svg class="scene t-{{ c }}" data-scene="{{ c }}" preserveAspectRatio="xMidYMax slice"><use href="#scene-{{ c }}"/></svg>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <h2>Featured properties</h2>
+                <p>Hand-picked homes from our top agents. Click one for a quick look.</p>
+            </div>
+            <a href="{{ url_for('main.properties') }}" class="btn btn-ghost-dark" id="view-all">View all properties</a>
+        </div>
+
+        {% for key, items in featured.items() %}
+        <div class="card-grid featured-grid" data-for="{{ key }}">
+            {% for p in items %}
+                {% include "_card.html" %}
+            {% endfor %}
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="stats">
+            {% if stats %}
+            <div class="stat"><strong>{{ stats.properties }}</strong><span>Properties listed</span></div>
+            <div class="stat"><strong>{{ stats.agents }}</strong><span>Agents</span></div>
+            <div class="stat"><strong>4</strong><span>Major cities</span></div>
+            {% if stats.deals %}
+            <div class="stat"><strong>{{ stats.deals }}</strong><span>Deals closed</span></div>
+            {% else %}
+            <div class="stat"><strong>{{ stats.clients }}</strong><span>Registered clients</span></div>
+            {% endif %}
+            {% else %}
+            <div class="stat"><strong>4</strong><span>Major cities</span></div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="explore-band">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <h2>Explore Maskan</h2>
+                <p>Everything you need, from the first search to the final deal.</p>
+            </div>
+        </div>
+
+        <div class="explore-grid">
+            <a href="{{ url_for('main.cities') }}" class="explore-tile">
+                <div class="explore-icon">
+                    <svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-4h6v4M9 10h.01M15 10h.01M9 13.5h.01M15 13.5h.01"/></svg>
+                </div>
+                <h3>Browse by city</h3>
+                <p>See what is available in Karachi, Lahore, Islamabad and Rawalpindi.</p>
+                <span>Explore cities</span>
+            </a>
+            <a href="{{ url_for('main.how_it_works') }}" class="explore-tile">
+                <div class="explore-icon">
+                    <svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>
+                </div>
+                <h3>How it works</h3>
+                <p>From your first search to getting the keys, in four simple steps.</p>
+                <span>See the steps</span>
+            </a>
+            <a href="{{ url_for('main.dashboard') if session.get('role') == 'agent' else url_for('main.register') }}" class="explore-tile">
+                <div class="explore-icon">
+                    <svg viewBox="0 0 24 24"><path d="M3 8h18v12H3zM8 8V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3M3 13h18"/></svg>
+                </div>
+                <h3>For agents</h3>
+                <p>List properties, track leads and close deals from one dashboard.</p>
+                <span>Open dashboard</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

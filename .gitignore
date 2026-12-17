@@ -1,0 +1,15 @@
+# Secrets - never upload
+.env
+
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# User uploaded photos
+app/static/uploads/
+
+# Editor / OS
+.vscode/
+.DS_Store
+Thumbs.db

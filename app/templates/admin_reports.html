@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Reports | Maskan admin{% endblock %}
+
+{% block content %}
+<div class="adm">
+    {% include "_admin_side.html" %}
+    <section class="adm-main">
+        <div class="adm-top">
+            <div><h1>Reports</h1><p>Listings that visitors reported. Look at each one, then hide it, block the agent, or dismiss a false alarm.</p></div>
+            
+        </div>
+        {% if done %}<div class="adm-toast ok">Done.</div>{% endif %}
+        <div class="adm-tabs">
+            {% for s in ['Open', 'Resolved', 'Dismissed'] %}<a href="{{ url_for('main.admin_reports', status=s) }}" class="{{ 'on' if status == s }}">{{ s }}</a>{% endfor %}
+        </div>
+        {% for r in items %}
+        <div class="rep-card">
+            <img class="thumb big" src="{{ url_for('main.property_image', property_id=r.property_id) }}" alt="">
+            <div class="rep-body">
+                <div class="rep-top"><span class="flag">{{ r.reason }}</span><small>{{ r.date }} &middot; by {{ r.by }}</small></div>
+                <h3><a href="{{ url_for('main.property_detail', property_id=r.property_id) }}" target="_blank">{{ r.title }}</a></h3>
+                <p class="muted">{{ r.city_name }} &middot; Agent: <b>{{ r.agent }}</b>{% if r.agent_blocked %} (blocked){% endif %}{% if r.prop_status == 'hidden' %} &middot; listing hidden{% endif %}</p>
+                {% if r.details %}<blockquote>{{ r.details }}</blockquote>{% endif %}
+                {% if status == 'Open' %}
+                <div class="act-row">
+                    {% for act, label, cls in [('hide', 'Hide listing', 'btn-outline-dark'), ('block', 'Hide and block agent', 'btn-danger'), ('resolve', 'Mark resolved', 'btn-outline-dark'), ('dismiss', 'Dismiss', 'btn-outline-dark')] %}
+                    <form method="post" action="{{ url_for('main.admin_report_action', report_id=r.report_id, action=act) }}"{% if act == 'block' %} onsubmit="return confirm('Hide this listing and block the agent?');"{% endif %}>
+                        <button type="submit" class="btn {{ cls }} btn-sm">{{ label }}</button></form>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}<div class="adm-table-card"><p class="empty" style="padding:40px;text-align:center;">No {{ status|lower }} reports.</p></div>{% endfor %}
+    </section>
+</div>
+{% endblock %}

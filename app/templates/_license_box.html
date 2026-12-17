@@ -1,0 +1,18 @@
+{% set lic = license_state() %}
+{% if lic %}
+<div class="lic-box lic-{{ lic.state }}">
+    {% if request.args.get('lic') == 'bad' %}<div class="notice" style="background:#FDECEA;border-color:#F3C5BE;color:#9A2E1F;margin-bottom:12px;">{{ request.args.get('lmsg') }}</div>{% endif %}
+    {% if lic.state == 'verified' %}
+        <div class="lic-head"><b>&#10003; Verified agent</b><span>Your license {{ lic.license_no }} was checked by Maskan. Clients see the Verified badge on your listings.</span></div>
+    {% elif lic.state == 'review' %}
+        <div class="lic-head"><b>License under review</b><span>You sent {{ lic.license_no }}. Maskan admin will check it soon.</span></div>
+    {% else %}
+        <div class="lic-head"><b>{{ 'License rejected' if lic.state == 'rejected' else 'Get your Verified badge' }}</b>
+            <span>{% if lic.note %}Reason: {{ lic.note }}. {% endif %}Verified agents get more trust and more inquiries. Enter your real license number.</span></div>
+        <form method="post" action="{{ url_for('main.submit_license_route') }}" class="lic-form">
+            <input type="text" name="license_no" placeholder="License number" required minlength="5" maxlength="40">
+            <button type="submit" class="btn btn-gold btn-sm">Send for review</button>
+        </form>
+    {% endif %}
+</div>
+{% endif %}

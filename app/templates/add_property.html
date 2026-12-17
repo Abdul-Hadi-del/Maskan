@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit property' if editing else 'Add property' }} | Maskan{% endblock %}
+
+{% block content %}
+
+<section class="page-head">
+    <div class="container">
+        <div class="crumbs">
+            <a href="{{ url_for('main.dashboard') }}">Dashboard</a> / <span>{{ 'Edit property' if editing else 'Add property' }}</span>
+        </div>
+        <h1>{{ 'Edit property' if editing else 'Add a property' }}</h1>
+        <p>{{ 'Changes appear on the website right away.' if editing else 'Fill in the details. The listing appears on the website right away.' }}</p>
+    </div>
+</section>
+
+<section class="section-tight">
+    <div class="container">
+        <form method="post" enctype="multipart/form-data" class="panel form-panel">
+
+            {% if error %}
+            <div class="notice" style="background:#FDECEA;border-color:#F3C5BE;color:#9A2E1F;margin-bottom:18px;">{{ error }}</div>
+            {% endif %}
+
+            <div class="form-grid">
+                <div class="field span-2">
+                    <label for="title">Title</label>
+                    <input id="title" name="title" type="text" required placeholder="e.g. 4 Bedroom Villa" value="{{ form.get('title', '') }}">
+                </div>
+
+                <div class="field">
+                    <label for="purpose">Purpose</label>
+                    <select id="purpose" name="purpose">
+                        <option value="sale" {% if form.get('purpose') == 'sale' %}selected{% endif %}>For sale</option>
+                        <option value="rent" {% if form.get('purpose') == 'rent' %}selected{% endif %}>For rent</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="type">Property type</label>
+                    <select id="type" name="type">
+                        {% for t in ["House", "Flat", "Plot"] %}
+                        <option value="{{ t }}" {% if form.get('type') == t %}selected{% endif %}>{{ t }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="city">City</label>
+                    <select id="city" name="city">
+                        {% for c in cities %}
+                        <option value="{{ c }}" {% if form.get('city') == c %}selected{% endif %}>{{ c }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="address">Address</label>
+                    <input id="address" name="address" type="text" required placeholder="e.g. DHA Phase 6" value="{{ form.get('address', '') }}">
+                </div>
+
+                <div class="field">
+                    <label for="price">Price (PKR)</label>
+                    <input id="price" name="price" type="number" step="any" min="1" required placeholder="e.g. 85000000" value="{{ form.get('price', '') }}">
+                </div>
+
+                <div class="field">
+                    <label for="area">Area (sq ft)</label>
+                    <input id="area" name="area" type="number" step="any" min="0" placeholder="e.g. 2400" value="{{ form.get('area', '') }}">
+                </div>
+
+                <div class="field">
+                    <label for="beds">Bedrooms</label>
+                    <input id="beds" name="beds" type="number" min="0" value="{{ form.get('beds', 0) }}">
+                </div>
+
+                <div class="field">
+                    <label for="baths">Bathrooms</label>
+                    <input id="baths" name="baths" type="number" min="0" value="{{ form.get('baths', 0) }}">
+                </div>
+
+                <div class="field span-2">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" rows="4" placeholder="Describe the property">{{ form.get('description', '') }}</textarea>
+                </div>
+
+                <div class="field span-2">
+                    <label>Photos (JPG, PNG or WEBP, max {{ max_photos }}, 4 MB each)</label>
+                    {% if photos %}
+                    <div class="photo-edit">
+                        {% for ph in photos %}
+                        <label class="photo-thumb"><img src="{{ ph.url }}" alt=""><span><input type="checkbox" name="remove_photo" value="{{ ph.id }}"> Remove</span></label>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    <input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-gold">{{ 'Save changes' if editing else 'Save property' }}</button>
+                <a href="{{ url_for('main.my_properties_page') if editing else url_for('main.dashboard') }}" class="btn btn-light">Cancel</a>
+            </div>
+        </form>
+    </div>
+</section>
+
+{% endblock %}

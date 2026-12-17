@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Maskan{% endblock %}
+
+{% block content %}
+
+<div class="dash">
+
+    {% set active = 'overview' %}
+    {% include "_agent_side.html" %}
+
+    <section class="dash-main">
+        <div class="dash-banner">
+            <svg preserveAspectRatio="xMidYMax slice"><use href="#scene-{{ current_city|lower }}"/></svg>
+            <div class="dash-banner-text">
+                <span class="city-badge">{{ current_city }}</span>
+                <h1>Welcome back, {{ agent.name.split()[0] }}</h1>
+                <p>Here is what is happening with your listings today.</p>
+                <div class="dash-banner-actions">
+                    <a href="{{ url_for('main.add_property_page') }}" class="btn btn-gold">Add property</a>
+                    <a href="{{ url_for('main.choose_city') }}" class="btn btn-outline">Change city</a>
+                </div>
+            </div>
+        </div>
+
+        {% include "_license_box.html" %}
+
+        {% if added %}
+        <div class="notice" style="margin-bottom:24px;">Your property has been added and is now live on the website.</div>
+        {% endif %}
+
+        <div class="stat-cards">
+            <div class="stat-card">
+                <div><span>Total properties</span><strong>{{ stats.properties }}</strong></div>
+                <div class="stat-ico"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></svg></div>
+            </div>
+            <div class="stat-card">
+                <div><span>Open leads</span><strong>{{ stats.leads }}</strong></div>
+                <div class="stat-ico"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></div>
+            </div>
+            <div class="stat-card">
+                <div><span>Upcoming viewings</span><strong>{{ stats.viewings }}</strong></div>
+                <div class="stat-ico"><svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 2v4M8 2v4M3 10h18"/></svg></div>
+            </div>
+            <div class="stat-card">
+                <div><span>Deals closed</span><strong>{{ stats.deals }}</strong></div>
+                <div class="stat-ico"><svg viewBox="0 0 24 24"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1M22 4 12 14l-3-3"/></svg></div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head">
+                <h2>Recent leads</h2>
+                <span class="hint">Change a status from the dropdown</span>
+            </div>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Client</th>
+                            <th>Property</th>
+                            <th>Phone</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for l in leads %}
+                        <tr>
+                            <td><strong>{{ l.client }}</strong></td>
+                            <td>{{ l.property }}</td>
+                            <td>{{ l.phone }}</td>
+                            <td>
+                                {% if l.status == 'Closed' %}
+                                <span class="status-select status-closed">Closed</span>
+                                {% else %}
+                                <form method="post" action="{{ url_for('main.lead_status', inquiry_id=l.inquiry_id) }}">
+                                    <select name="status" class="status-select status-{{ l.status|lower }}" onchange="this.form.submit()">
+                                        {% for s in ["New", "Contacted", "Viewing", "Negotiation"] %}
+                                        <option value="{{ s }}" {% if l.status == s %}selected{% endif %}>{{ s }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </form>
+                                {% endif %}
+                            </td>
+                            <td>{{ l.date }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5">No leads yet. They appear here when a client sends an inquiry.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head">
+                <h2>Upcoming viewings</h2>
+            </div>
+            <ul class="viewing-list">
+                {% for v in viewings %}
+                <li>
+                    <div>
+                        <strong>{{ v.property }}</strong>
+                        <span>with {{ v.client }}</span>
+                    </div>
+                    <div class="viewing-when">{{ v.when }}</div>
+                </li>
+                {% else %}
+                <li><span>No viewings scheduled.</span></li>
+                {% endfor %}
+            </ul>
+        </div>
+    </section>
+
+</div>
+
+{% endblock %}

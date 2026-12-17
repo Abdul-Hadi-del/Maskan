@@ -1,0 +1,46 @@
+<a href="#" class="card"
+   data-url="{{ url_for('main.property_detail', property_id=p.id) }}"
+   data-title="{{ p.title }}"
+   data-price="PKR {{ p.price }}"
+   data-location="{{ p.location }}"
+   data-purpose="{{ p.purpose }}"
+   data-type="{{ p.type }}"
+   data-beds="{{ p.beds if p.beds else '-' }}"
+   data-baths="{{ p.baths if p.baths else '-' }}"
+   data-area="{{ p.area }}"
+   data-image="{{ url_for('main.property_image', property_id=p.id) }}">
+    <div class="card-img">
+        <img class="pic" src="{{ url_for('main.property_image', property_id=p.id) }}" alt="{{ p.title }}" loading="lazy">
+        <span class="badge {{ 'badge-sale' if p.kind == 'sale' else 'badge-rent' }}">{{ p.purpose }}</span>
+        <span class="type-chip">{{ p.type }}</span>
+        {% if session.get('role') != 'agent' and session.get('role') != 'admin' %}
+        <button type="button" class="fav-btn {{ 'on' if is_fav(p.id) }}" data-id="{{ p.id }}" aria-label="Save home" title="Save home">
+            <svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>
+        </button>
+        {% endif %}
+    </div>
+    <div class="card-body">
+        <div class="card-price">PKR {{ p.price }}</div>
+        <div class="card-title">{{ p.title }}</div>
+        <div class="card-loc">
+            <svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg>
+            <span>{{ p.location }}</span>
+        </div>
+        <div class="card-facts">
+            {% if p.type != 'Plot' %}
+            <span>
+                <svg viewBox="0 0 24 24"><path d="M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7M3 15h18M7 9V6a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v3"/></svg>
+                <b>{{ p.beds if p.beds else "-" }}</b> beds
+            </span>
+            <span>
+                <svg viewBox="0 0 24 24"><path d="M4 12h16v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-3zM6 12V6a2 2 0 0 1 2-2h1M7 19l-1 2M17 19l1 2"/></svg>
+                <b>{{ p.baths if p.baths else "-" }}</b> baths
+            </span>
+            {% endif %}
+            <span>
+                <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg>
+                <b>{{ p.area }}</b>
+            </span>
+        </div>
+    </div>
+</a>

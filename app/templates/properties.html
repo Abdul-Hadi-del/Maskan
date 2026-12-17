@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Properties | Maskan{% endblock %}
+
+{% block content %}
+
+<section class="page-head">
+    <div class="container">
+        <h1>Properties</h1>
+        <p>Find the right house, flat or plot from verified agents.</p>
+
+        <form class="search filter-bar" action="{{ url_for('main.properties') }}" method="get">
+            <div class="search-grid">
+                <div class="field">
+                    <label for="purpose">I want to</label>
+                    <select id="purpose" name="purpose">
+                        <option value="">Buy or rent</option>
+                        <option value="sale" {% if f.purpose == "sale" %}selected{% endif %}>Buy</option>
+                        <option value="rent" {% if f.purpose == "rent" %}selected{% endif %}>Rent</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="city">City</label>
+                    <select id="city" name="city">
+                        <option value="all" {% if not f.city %}selected{% endif %}>All cities</option>
+                        {% for c in ["Karachi", "Lahore", "Islamabad", "Rawalpindi"] %}
+                        <option value="{{ c }}" {% if f.city == c %}selected{% endif %}>{{ c }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="type">Property type</label>
+                    <select id="type" name="type">
+                        <option value="">Any type</option>
+                        {% for t in ["House", "Flat", "Plot"] %}
+                        <option value="{{ t }}" {% if f.type == t %}selected{% endif %}>{{ t }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="beds">Bedrooms (min)</label>
+                    <select id="beds" name="beds">
+                        <option value="">Any</option>
+                        {% for b in [1, 2, 3, 4] %}
+                        <option value="{{ b }}" {% if f.beds == b %}selected{% endif %}>{{ b }}+</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="price">Max price (PKR)</label>
+                    <input id="price" name="price" type="number" value="{{ f.price }}" placeholder="e.g. 30000000">
+                </div>
+
+                <button type="submit" class="btn btn-gold btn-search">Apply</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<section class="listing">
+    <div class="container">
+        <div class="results-head">
+            <span>{% if pager.total %}Showing <strong>{{ pager.from }}-{{ pager.to }}</strong> of <strong>{{ pager.total }}</strong> properties{% else %}<strong>0</strong> properties found{% endif %}</span>
+            <a href="{{ url_for('main.properties', city='all') }}" class="link-more">Clear filters</a>
+        </div>
+
+        {% if properties %}
+        <div class="card-grid">
+            {% for p in properties %}
+                {% include "_card.html" %}
+            {% endfor %}
+        </div>
+        {% if pager.pages > 1 %}
+        <nav class="pager" aria-label="Pages">
+            {% if pager.page > 1 %}<a href="{{ url_for('main.properties', page=pager.page-1, **pager.keep) }}">&larr; Prev</a>{% endif %}
+            {% for n in pager.window %}
+                {% if loop.previtem is defined and n - loop.previtem > 1 %}<span class="dots">...</span>{% endif %}
+                <a href="{{ url_for('main.properties', page=n, **pager.keep) }}" class="{{ 'on' if n == pager.page }}">{{ n }}</a>
+            {% endfor %}
+            {% if pager.page < pager.pages %}<a href="{{ url_for('main.properties', page=pager.page+1, **pager.keep) }}">Next &rarr;</a>{% endif %}
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="empty">
+            <h3>No properties match your filters</h3>
+            <p>Try a different city or a higher price.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+{% endblock %}

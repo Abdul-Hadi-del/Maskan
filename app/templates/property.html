@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}{{ prop.title }} | Maskan{% endblock %}
+
+{% block content %}
+
+<section class="page-head">
+    <div class="container">
+        <div class="crumbs">
+            <a href="{{ url_for('main.home') }}">Home</a> /
+            <a href="{{ url_for('main.properties') }}">Properties</a> /
+            <span>{{ prop.title }}</span>
+        </div>
+        <h1>{{ prop.title }}</h1>
+        <p>{{ prop.location }}</p>
+    </div>
+</section>
+
+<section class="section-tight">
+    <div class="container detail-layout">
+
+        <div class="detail-main">
+            <div class="detail-img">
+                <img class="pic" src="{{ url_for('main.property_image', property_id=prop.id) }}" alt="{{ prop.title }}">
+                {% if session.get('role') == 'client' %}<button type="button" class="fav-btn {{ 'on' if is_fav(prop.id) }}" data-id="{{ prop.id }}" aria-label="Save home"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg></button>{% endif %}
+                <span class="badge">{{ prop.purpose if prop.status == 'available' else ('Sold' if prop.kind == 'sale' else 'Rented') }}</span>
+            </div>
+
+            {% if photos|length > 1 %}
+            <div class="gallery">
+                {% for ph in photos %}<img src="{{ ph.url }}" alt="" data-full="{{ ph.url }}">{% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="detail-price">PKR {{ prop.price }}</div>
+
+            <div class="detail-facts">
+                <div><span>Type</span><strong>{{ prop.type }}</strong></div>
+                <div><span>Bedrooms</span><strong>{{ prop.beds if prop.beds else "-" }}</strong></div>
+                <div><span>Bathrooms</span><strong>{{ prop.baths if prop.baths else "-" }}</strong></div>
+                <div><span>Area</span><strong>{{ prop.area }}</strong></div>
+            </div>
+
+            <h2 class="detail-h">About this property</h2>
+            {% if prop.description %}
+            <p class="detail-text" style="white-space:pre-line;">{{ prop.description }}</p>
+            {% else %}
+            <p class="detail-text">
+                A well-located {{ prop.type|lower }} in {{ prop.location }}, available {{ prop.purpose|lower }}.
+                Send an inquiry to ask about the price, documents or to book a visit.
+            </p>
+            {% endif %}
+        </div>
+
+        <aside class="detail-side">
+            <div class="agent-card">
+                <div class="agent-top">
+                    <div class="avatar">{{ agent.name[0] }}</div>
+                    <div>
+                        <strong>{{ agent.name }}</strong>
+                        <span>{% if agent.verified %}<b class="vbadge">&#10003; Verified agent</b>{% else %}Agent{% endif %}, {{ agent.deals }} deals closed</span>
+                    </div>
+                </div>
+                <div class="agent-line">{{ agent.phone }}</div>
+                <div class="agent-line">{{ agent.email }}</div>
+            </div>
+
+            {% if request.args.get('reported') == '1' %}
+            <div class="notice" style="margin-bottom:16px;">Thank you. Our team will review this listing.</div>
+            {% elif request.args.get('reported') == '0' %}
+            <div class="notice" style="background:#FDECEA;border-color:#F3C5BE;color:#9A2E1F;margin-bottom:16px;">{{ request.args.get('rmsg') }}</div>
+            {% endif %}
+
+            <div class="inquiry">
+                <h3>Send an inquiry</h3>
+
+                {% if error %}
+                <div class="notice" style="background:#FDECEA;border-color:#F3C5BE;color:#9A2E1F;margin-bottom:14px;">{{ error }}</div>
+                {% endif %}
+
+                {% if sent %}
+                <div class="notice">
+                    Thank you. Your inquiry has been sent to {{ agent.name }}, who will contact you shortly.
+                </div>
+                {% elif prop.status != 'available' %}
+                <div class="notice">
+                    This property has been {{ 'sold' if prop.kind == 'sale' else 'rented' }} and is no longer available.
+                    <a href="{{ url_for('main.properties', city=prop.city) }}"><strong>See other homes in {{ prop.city }}</strong></a>.
+                </div>
+                {% else %}
+                <form method="post">
+                    <div class="field">
+                        <label for="name">Your name</label>
+                        <input id="name" name="name" type="text" required placeholder="Full name">
+                    </div>
+                    <div class="field">
+                        <label for="email">Email</label>
+                        <input id="email" name="email" type="email" required placeholder="you@example.com">
+                    </div>
+                    <div class="field">
+                        <label for="phone">Phone</label>
+                        <input id="phone" name="phone" type="tel" required placeholder="+92 300 0000000">
+                    </div>
+                    <div class="field">
+                        <label for="message">Message</label>
+                        <textarea id="message" name="message" rows="4" required>I am interested in {{ prop.title }}. Please contact me.</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-gold btn-block">Send inquiry</button>
+                </form>
+                {% endif %}
+            </div>
+            <details class="report-box">
+                <summary><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Report this listing</summary>
+                <form method="post" action="{{ url_for('main.report_property', property_id=prop.id) }}">
+                    <label>What is wrong?</label>
+                    <select name="reason" required>
+                        {% for r in report_reasons %}<option>{{ r }}</option>{% endfor %}
+                    </select>
+                    <label>Details (optional)</label>
+                    <textarea name="details" rows="3" maxlength="500" placeholder="Tell us what you noticed"></textarea>
+                    {% if not session.get('user_id') %}
+                    <label>Your email</label>
+                    <input type="email" name="email" required placeholder="you@example.com">
+                    {% endif %}
+                    <button type="submit" class="btn btn-danger btn-sm">Send report</button>
+                </form>
+            </details>
+        </aside>
+
+    </div>
+</section>
+
+{% if similar %}
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <h2>More in {{ prop.city }}</h2>
+                <p>Other properties you may like.</p>
+            </div>
+        </div>
+        <div class="card-grid">
+            {% for p in similar %}
+                {% include "_card.html" %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en"{% if current_city and session.get('role') != 'admin' %} data-city="{{ current_city|lower }}"{% endif %}>
+<head>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0F3D3E">
+    <title>{% block title %}Maskan{% endblock %}</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F3D3E'/%3E%3Cpath d='M12 32 32 14l20 18M17 29v22h30V29' fill='none' stroke='%23C8963E' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div id="loader" aria-hidden="true">
+        <div class="ld-box">
+            <svg class="ld-house" viewBox="0 0 64 64" fill="none" stroke="#C8963E" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path class="ld-roof" d="M10 32 32 12l22 20"/><path class="ld-walls" d="M16 28v24h32V28"/><path class="ld-door" d="M28 52V40h8v12"/></svg>
+            <div class="ld-name">Mas<span>kan</span></div>
+            <div class="ld-tag">Ghar dhoondhna, ab aasaan</div>
+            <div class="ld-bar"><i></i></div>
+        </div>
+    </div>
+    <script>
+    (function () {
+        var L = document.getElementById("loader"), first = true, t0 = Date.now();
+        try { first = !sessionStorage.getItem("mk_seen"); sessionStorage.setItem("mk_seen", "1"); } catch (e) {}
+        if (!first) L.classList.add("quick");
+        function hide() {
+            var wait = Math.max(0, (first ? 1600 : 350) - (Date.now() - t0));
+            setTimeout(function () { L.classList.add("done"); setTimeout(function () { L.remove(); }, 600); }, wait);
+        }
+        if (document.readyState === "complete") hide(); else window.addEventListener("load", hide);
+        setTimeout(hide, 6000);
+    })();
+    </script>
+    {% include "_scenes.html" %}
+    {% set ep = request.endpoint %}
+    {% set pur = request.args.get('purpose') %}
+
+    <header class="navbar{{ ' navbar-overlay' if ep in ('main.home', 'main.choose_city') }}" id="navbar">
+        <div class="container nav-inner">
+            <button type="button" class="back-btn" id="back-btn" aria-label="Go back" title="Back">
+                <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+            </button>
+            <a href="{{ url_for('main.home') }}" class="logo">
+                <svg class="logo-mark" viewBox="0 0 64 64" fill="none" stroke="#C8963E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M10 32 32 12l22 20M16 28v24h32V28"/></svg>
+                <b>Mas<span>kan</span></b>
+            </a>
+
+            <div class="nav-menu">
+                <nav class="nav-links">
+                    <a href="{{ url_for('main.properties', purpose='sale') }}" class="{{ 'active' if ep == 'main.properties' and pur == 'sale' }}">Buy</a>
+                    <a href="{{ url_for('main.properties', purpose='rent') }}" class="{{ 'active' if ep == 'main.properties' and pur == 'rent' }}">Rent</a>
+                    <a href="{{ url_for('main.cities') }}" class="{{ 'active' if ep == 'main.cities' }}">Cities</a>
+                    <a href="{{ url_for('main.how_it_works') }}" class="{{ 'active' if ep == 'main.how_it_works' }}">How it works</a>
+                </nav>
+                <div class="nav-actions">
+                    {% if session.get('role') != 'admin' %}<a href="{{ url_for('main.choose_city') }}" class="city-chip" title="Change city">
+                        <svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg>{{ current_city or 'Choose city' }}
+                    </a>{% endif %}
+                    {% if session.get('user_id') %}
+                        <div class="user-menu" id="user-menu">
+                            <button type="button" class="user-btn" id="user-btn" aria-haspopup="true" aria-expanded="false">
+                                <span class="avatar">{{ (session.get('name') or '?')[0]|upper }}</span>
+                                <span class="user-name">{{ session.get('name') }}</span>
+                                <svg class="user-caret" viewBox="0 0 12 8"><path d="M1 1l5 5 5-5"/></svg>
+                            </button>
+                            <div class="user-drop" id="user-drop">
+                                <div class="user-drop-head">
+                                    <strong>{{ session.get('name') }}</strong>
+                                    <span>{{ (session.get('role') or '')|capitalize }}</span>
+                                </div>
+                                {% if session.get('role') == 'admin' %}
+                                <a href="{{ url_for('main.admin_panel') }}">
+                                    <svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 8.4-8 9-4.8-.6-8-4.5-8-9V6z"/></svg>Admin panel
+                                </a>
+                                {% endif %}
+                                {% if session.get('role') == 'client' %}
+                                <a href="{{ url_for('main.favorites_page') }}">
+                                    <svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>Saved homes
+                                </a>
+                                {% endif %}
+                                {% if session.get('role') == 'agent' %}
+                                <a href="{{ url_for('main.dashboard') }}">
+                                    <svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></svg>Dashboard
+                                </a>
+                                <a href="{{ url_for('main.add_property_page') }}">
+                                    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add property
+                                </a>
+                                {% endif %}
+                                <a href="{{ url_for('main.logout') }}" class="danger">
+                                    <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Logout
+                                </a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <a href="{{ url_for('main.login') }}" class="btn btn-outline">Log in</a>
+                        <a href="{{ url_for('main.register') }}" class="btn btn-gold">List a property</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Menu" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </header>
+
+    {% if email_unverified %}
+    <div class="verify-bar">
+        <span>Please verify your email. We sent you a link.</span>
+        <form method="post" action="{{ url_for('main.resend_verification') }}"><button type="submit">Send it again</button></form>
+    </div>
+    {% endif %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <div class="logo">
+                        <svg class="logo-mark" viewBox="0 0 64 64" fill="none" stroke="#C8963E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M10 32 32 12l22 20M16 28v24h32V28"/></svg>
+                        <b>Mas<span>kan</span></b>
+                    </div>
+                    <p class="footer-about">Property listing and CRM platform. Find houses, flats and plots from trusted agents across Pakistan.</p>
+                </div>
+                <div>
+                    <h4>Explore</h4>
+                    <ul class="footer-links">
+                        <li><a href="{{ url_for('main.properties', purpose='sale') }}">Buy</a></li>
+                        <li><a href="{{ url_for('main.properties', purpose='rent') }}">Rent</a></li>
+                        <li><a href="{{ url_for('main.cities') }}">Cities</a></li>
+                        <li><a href="{{ url_for('main.how_it_works') }}">How it works</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Account</h4>
+                    <ul class="footer-links">
+                        {% if session.get('user_id') %}
+                            {% if session.get('role') == 'agent' %}
+                            <li><a href="{{ url_for('main.dashboard') }}">Dashboard</a></li>
+                            {% endif %}
+                            <li><a href="{{ url_for('main.logout') }}">Logout</a></li>
+                        {% else %}
+                            <li><a href="{{ url_for('main.login') }}">Log in</a></li>
+                            <li><a href="{{ url_for('main.register') }}">Create an account</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; Maskan. All rights reserved.</span>
+                <span>Karachi &middot; Lahore &middot; Islamabad &middot; Rawalpindi</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Property quick view popup -->
+    <div class="modal" id="modal" hidden>
+        <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="m-title">
+            <button class="modal-close" id="m-close" aria-label="Close">&times;</button>
+            <div class="modal-img">
+                <img class="pic" id="m-img" alt="">
+                <svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round">
+                    <path d="M8 30 32 10l24 20M14 26v28h36V26M26 54V38h12v16"/>
+                </svg>
+                <span class="badge" id="m-purpose"></span>
+            </div>
+            <div class="modal-body">
+                <div class="card-price" id="m-price"></div>
+                <h3 id="m-title"></h3>
+                <div class="card-loc" id="m-location"></div>
+                <div class="modal-facts" id="m-facts"></div>
+                <div class="modal-actions">
+                    <a href="#" class="btn btn-gold" id="m-more">View full details</a>
+                    <button type="button" class="btn btn-light" id="m-cancel">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}New password | Maskan{% endblock %}
+
+{% block content %}
+<section class="simple-page">
+    <div class="simple-card">
+        <h1>Choose a new password</h1>
+        {% if error %}<div class="notice" style="background:#FDECEA;border-color:#F3C5BE;color:#9A2E1F;">{{ error }}</div>{% endif %}
+        <form method="post">
+            <div class="field"><label for="password">New password</label>
+                <input id="password" name="password" type="password" required minlength="8" placeholder="At least 8 characters" autofocus></div>
+            <div class="field"><label for="password2">Repeat password</label>
+                <input id="password2" name="password2" type="password" required minlength="8" placeholder="Same password again"></div>
+            <button type="submit" class="btn btn-gold btn-block">Change password</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

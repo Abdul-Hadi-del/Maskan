@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}How it works | Maskan{% endblock %}
+
+{% block content %}
+
+<section class="page-head">
+    <div class="container">
+        <h1>How it works</h1>
+        <p>Four steps, with an agent beside you throughout.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="steps">
+            <div class="step">
+                <div class="step-num">1</div>
+                <h3>Search</h3>
+                <p>Filter properties by city, price, type and bedrooms to find what suits you.</p>
+            </div>
+            <div class="step">
+                <div class="step-num">2</div>
+                <h3>Send an inquiry</h3>
+                <p>Ask the agent a question about the property. The agent sees it as a new lead.</p>
+            </div>
+            <div class="step">
+                <div class="step-num">3</div>
+                <h3>Book a viewing</h3>
+                <p>Choose a date and visit the property in person with your agent.</p>
+            </div>
+            <div class="step">
+                <div class="step-num">4</div>
+                <h3>Close the deal</h3>
+                <p>Negotiate the price with your agent, sign, and move in.</p>
+            </div>
+        </div>
+
+        <div class="cta" style="margin-top: 40px;">
+            <div>
+                <h2>Ready to start?</h2>
+                <p>Browse all available properties and find your next home.</p>
+            </div>
+            <a href="{{ url_for('main.properties') }}" class="btn btn-gold">Browse properties</a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
